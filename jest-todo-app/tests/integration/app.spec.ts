@@ -48,4 +48,27 @@ describe('Todo API', () => {
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
+
+  it("GET /todos/stats devuelve los totales", async () => {
+  // Limpiamos todos existentes primero
+  const existing = await request(app).get("/todos");
+  for (const todo of existing.body) {
+    await request(app).delete(`/todos/${todo.id}`);
+  }
+
+  // Creamos datos de prueba
+  await request(app).post("/todos").send({ title: "Todo A" });
+  const b = await request(app).post("/todos").send({ title: "Todo B" });
+  await request(app).post("/todos").send({ title: "Todo C" });
+
+  // Marcamos uno como completado
+  await request(app).patch(`/todos/${b.body.id}/toggle`);
+
+  // Consultamos stats
+  const res = await request(app).get("/todos/stats");
+
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual({ total: 3, completed: 1, pending: 2 });
 });
+});
+

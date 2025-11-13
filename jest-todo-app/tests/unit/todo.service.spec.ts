@@ -48,9 +48,17 @@ describe("TodoService.stats()", () => {
   it("devuelve totales correctos (total, completed, pending)", () => {
     const svc = new TodoService();
 
+    // Creamos 3 todos
+    svc.create("Todo 1");
+    const todo2 = svc.create("Todo 2");
+    svc.create("Todo 3");
+
+    // Marcamos uno como completado
+    svc.toggle(todo2.id);
 
     // assert
-    expect(svc.stats()).toEqual({ total: 3, completed: 1, pending: 2 });
+    const stats = svc.stats();
+    expect(stats).toEqual({ total: 3, completed: 1, pending: 2 });
   });
 });
 
